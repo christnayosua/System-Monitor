@@ -224,16 +224,9 @@ async function updateMetrics() {
   }
 }
 
+// Setup autostart handling via startup folder shortcut instead of registry plugin
 async function setupAutostart() {
-  try {
-    const isAutostartEnabled = await invoke('plugin:autostart|is_enabled');
-    if (!isAutostartEnabled) {
-      await invoke('plugin:autostart|enable');
-      console.log('Autostart berhasil diaktifkan secara otomatis!');
-    }
-  } catch (err) {
-    console.error('Gagal mengatur autostart:', err);
-  }
+  // Controlled via shell:startup script to prevent duplicate instances on Windows boot
 }
 
 // Window control handlers
