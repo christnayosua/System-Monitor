@@ -1,48 +1,65 @@
-# System Monitor Widget 🖥️
+# System Monitor Widget
 
-Widget pemantau performa sistem desktop yang minimalis, modern, dan sangat ringan, dibangun menggunakan **Tauri v2**, **Rust** di sisi backend, serta **Vanilla HTML, CSS, dan JavaScript (Chart.js)** di sisi frontend. 
+System Monitor Widget is a high-performance, minimalist desktop widget designed for real-time monitoring of system resource usage. Built with **Tauri v2** and **Rust** for the core engine, coupled with modern web standards (Vanilla HTML5, CSS3 Glassmorphism, and Chart.js), it offers low memory footprint and high responsiveness.
 
-Widget ini dirancang dengan gaya *frameless overlay* transparan (glassmorphism) yang melayang di atas aplikasi lain (always on top) dan dapat digeser posisinya secara bebas di layar monitor Anda.
+## Key Features
 
-## ✨ Fitur Utama
+- **Real-Time Resource Tracking**: Monitors CPU and RAM usage with instant visual indicators and doughnut telemetry charts.
+- **Window Management Controls**: Dedicated close and minimize controls integrated seamlessly into a frameless glassmorphism title bar.
+- **Process Management & Termination**: Displays top resource-consuming processes sorted by CPU or RAM, with instant process termination capabilities.
+- **Process Filtering**: Search bar to quickly locate and inspect specific running processes by name or PID.
+- **Monitoring Control**: Ability to pause and resume real-time metrics updates to optimize system resources when needed.
+- **Autostart Integration**: Option to launch automatically upon system boot.
+- **Frameless Glassmorphism UI**: Floating overlay with transparent background, drag-region support, and always-on-top window placement.
 
-- 📊 **Dual Monitoring Real-time**: Memantau utilisasi CPU dan RAM secara real-time melalui visualisasi diagram lingkaran (doughnut chart) ganda yang elegan.
-- ⚙️ **Top Processes Manager**: Menampilkan daftar 5 proses teratas yang paling banyak memakan sumber daya sistem. Anda dapat mengganti filter pengurutan berdasarkan pemakaian CPU atau RAM.
-- 🛑 **Kill Process Utility**: Memungkinkan Anda mematikan proses yang memakan resource berlebih langsung dari widget dengan konfirmasi modal kustom yang aman.
-- 🪟 **Frameless & Draggable Widget**: Tampilan tanpa frame jendela bawaan OS dengan bar khusus (*drag handle*) di bagian atas yang memiliki animasi responsif saat disentuh untuk menggeser posisi widget.
-- 💎 **Premium Glassmorphic Design**: Desain visual transparan dengan efek blur latar belakang (*backdrop blur*), bayangan halus, dan skema warna kontras tinggi.
+## Technology Stack
 
-## 🛠️ Tech Stack
+- **Framework**: Tauri v2
+- **Backend Core**: Rust (sysinfo library)
+- **Frontend Engine**: HTML5, Vanilla JavaScript (ES6+), CSS3
+- **Visualization**: Chart.js
+- **Fonts**: Google Fonts (Inter)
 
-- **Backend**: Rust (menggunakan library `sysinfo` untuk mengambil statistik OS)
-- **Frontend**: Vanilla HTML5, CSS3, ES6 JavaScript, Chart.js (CDN)
-- **Framework**: Tauri v2 (menghubungkan webview frontend dengan sistem operasi lokal secara aman)
+## Architecture
 
-## 🚀 Cara Menjalankan secara Lokal
+The system operates via a decoupled architecture:
+1. **Rust Core**: Interfaces with the operating system kernel using `sysinfo` to aggregate telemetry and execute process termination calls.
+2. **IPC Protocol**: Commands (`get_system_metrics`, `get_processes`, `kill_process`, `minimize_window`, `close_window`) handle asynchronous data exchange between Rust and the JavaScript frontend.
+3. **Frontend Presentation**: Renders responsive UI components, live updates, and user interaction modals.
 
-### Prasyarat
-Pastikan Anda sudah menginstal alat-alat pengembangan berikut di komputer Anda:
-- [Rust & Cargo](https://www.rust-lang.org/tools/install)
-- [Node.js](https://nodejs.org/) (npm)
+## Getting Started
 
-### Langkah-langkah
-1. **Clone repository ini** (setelah diunggah ke GitHub):
+### Prerequisites
+
+- **Node.js**: v18.0.0 or higher
+- **Rust Toolchain**: Cargo v1.75.0 or higher
+- **C++ Build Tools**: Visual Studio C++ Build Tools (Windows)
+
+### Installation
+
+1. Clone the repository:
    ```bash
-   git clone <URL_REPOSITORI_ANDA>
+   git clone https://github.com/christnayosua/System-Monitor.git
    cd System-Monitor
    ```
 
-2. **Instal dependensi frontend**:
+2. Install dependencies:
    ```bash
    npm install
    ```
 
-3. **Jalankan aplikasi dalam mode pengembangan**:
+3. Run in development mode:
    ```bash
    npm run tauri dev
    ```
-   Tauri akan mengompilasi kode Rust dan membuka widget secara otomatis di layar Anda.
 
-***
+4. Build production binary:
+   ```bash
+   npm run tauri build
+   ```
 
-*Dibuat untuk kebutuhan pemantauan performa sistem yang praktis dan estetik.*
+The compiled application binary will be located in `src-tauri/target/release/`.
+
+## License
+
+This project is licensed under the MIT License.

@@ -14,8 +14,32 @@
 
   <body>
     <main class="widget-container" data-tauri-drag-region>
-      <!-- Drag handle visual indicator for frameless window -->
-      <div class="drag-handle" data-tauri-drag-region></div>
+      <!-- Header dengan Drag Handle & Tombol Kontrol Jendela (Minimize & Close) -->
+      <div class="widget-header" data-tauri-drag-region>
+        <div class="drag-handle-wrapper" data-tauri-drag-region>
+          <div class="drag-pill" data-tauri-drag-region></div>
+          <span class="widget-title" data-tauri-drag-region>SYSTEM MONITOR</span>
+        </div>
+        <div class="window-controls">
+          <button id="btn-pause-refresh" class="win-btn pause-btn" title="Jeda/Lanjutkan Pemantauan">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+          </button>
+          <button id="btn-minimize" class="win-btn min-btn" title="Minimize">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button id="btn-close" class="win-btn close-btn" title="Tutup Aplikasi">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
 
       <div class="chart-wrapper" data-tauri-drag-region>
         <canvas id="performanceChart" data-tauri-drag-region></canvas>
@@ -40,6 +64,7 @@
           </div>
         </div>
       </div>
+      <div class="ram-capacity-text" id="ram-capacity">Memori: 0 MB / 0 MB</div>
 
       <!-- Section Proses Teratas -->
       <div class="process-section">
@@ -49,6 +74,9 @@
             <button id="toggle-cpu" class="toggle-btn active">CPU</button>
             <button id="toggle-ram" class="toggle-btn">RAM</button>
           </div>
+        </div>
+        <div class="process-search-bar">
+          <input type="text" id="process-search-input" placeholder="Cari proses..." autocomplete="off">
         </div>
         <div class="process-list" id="process-list">
           <div class="process-item-loading">Mengambil data proses...</div>

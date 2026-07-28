@@ -2,6 +2,9 @@ const { invoke } = window.__TAURI__.core;
 
 let chart;
 let currentFocus = 'CPU';
+let isPaused = false;
+let processFilterQuery = '';
+let processSortBy = 'cpu';
 
 async function initChart() {
   const ctx = document.getElementById('performanceChart').getContext('2d');
@@ -35,7 +38,7 @@ async function initChart() {
           backgroundColor: [ramGradient, 'rgba(255,255,255,0.02)'],
           borderWidth: 0,
           borderRadius: 20,
-          cutout: '70%', // Make it slightly wider/different inside
+          cutout: '70%',
           rotation: -90,
           circumference: 360,
         }
@@ -84,28 +87,33 @@ function showConfirmModal(procName, pid) {
       cancelBtn.removeEventListener('click', handleCancel);
     };
 
-    // Remove any previous event listeners by cloning nodes if needed, or simply handle single-use listeners
-    // since we add and remove them immediately inside the promise lifetime:
     confirmBtn.addEventListener('click', handleConfirm);
     cancelBtn.addEventListener('click', handleCancel);
   });
 }
 
-let processSortBy = 'cpu';
-
 async function updateProcesses() {
   try {
     const listContainer = document.getElementById('process-list');
-    const processes = await invoke('get_processes', { sortBy: processSortBy, limit: 5 });
+    let processes = await invoke('get_processes', { sortBy: processSortBy, limit: 15 });
     
+    if (processFilterQuery) {
+      processes = processes.filter(p => 
+        p.name.toLowerCase().includes(processFilterQuery.toLowerCase()) || 
+        p.pid.toString().includes(processFilterQuery)
+      );
+    }
+    
+    // Display top 5 matches
+    processes = processes.slice(0, 5);
+
     if (processes.length === 0) {
-      listContainer.innerHTML = '<div class="process-item-loading">Tidak ada proses aktif</div>';
+      listContainer.innerHTML = '<div class="process-item-loading">Tidak ada proses yang sesuai</div>';
       return;
     }
 
     listContainer.innerHTML = '';
     processes.forEach(proc => {
-      // Konversi memori ke MB (1 MB = 1024 * 1024 bytes)
       const memMB = (proc.memory / (1024 * 1024)).toFixed(0);
       
       const item = document.createElement('div');
@@ -155,7 +163,6 @@ async function updateProcesses() {
         if (confirmKill) {
           try {
             await invoke('kill_process', { pid: proc.pid });
-            // Beri feedback visual sebelum refresh
             item.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
             item.style.opacity = '0';
             item.style.transform = 'scale(0.9) translateX(-10px)';
@@ -179,17 +186,31 @@ async function updateProcesses() {
 }
 
 async function updateMetrics() {
+  if (isPaused) return;
+
   try {
     const metrics = await invoke('get_system_metrics');
     
     // Update Chart
-    chart.data.datasets[0].data = [metrics.cpu, 100 - metrics.cpu];
-    chart.data.datasets[1].data = [metrics.ram, 100 - metrics.ram];
+    chart.data.datasets[0].data = [metrics.cpu, Math.max(0, 100 - metrics.cpu)];
+    chart.data.datasets[1].data = [metrics.ram, Math.max(0, 100 - metrics.ram)];
     chart.update();
 
     // Update Label
     document.getElementById('val-cpu').innerText = `${metrics.cpu.toFixed(1)}%`;
     document.getElementById('val-ram').innerText = `${metrics.ram.toFixed(1)}%`;
+
+    // Update RAM Capacity Text
+    const usedMB = metrics.used_ram_mb || 0;
+    const totalMB = metrics.total_ram_mb || 0;
+    const ramCapElem = document.getElementById('ram-capacity');
+    if (ramCapElem) {
+      if (totalMB > 1024) {
+        ramCapElem.innerText = `Memori: ${(usedMB / 1024).toFixed(1)} GB / ${(totalMB / 1024).toFixed(1)} GB`;
+      } else {
+        ramCapElem.innerText = `Memori: ${usedMB} MB / ${totalMB} MB`;
+      }
+    }
 
     // Update Center Text
     const centerVal = currentFocus === 'CPU' ? metrics.cpu : metrics.ram;
@@ -203,11 +224,76 @@ async function updateMetrics() {
   }
 }
 
+async function setupAutostart() {
+  try {
+    const isAutostartEnabled = await invoke('plugin:autostart|is_enabled');
+    if (!isAutostartEnabled) {
+      await invoke('plugin:autostart|enable');
+      console.log('Autostart berhasil diaktifkan secara otomatis!');
+    }
+  } catch (err) {
+    console.error('Gagal mengatur autostart:', err);
+  }
+}
+
+// Window control handlers
+async function minimizeWindow() {
+  try {
+    if (window.__TAURI__ && window.__TAURI__.window && window.__TAURI__.window.getCurrentWindow) {
+      await window.__TAURI__.window.getCurrentWindow().minimize();
+    } else {
+      await invoke('minimize_window');
+    }
+  } catch (err) {
+    console.error('Minimize error:', err);
+  }
+}
+
+async function closeWindow() {
+  try {
+    if (window.__TAURI__ && window.__TAURI__.window && window.__TAURI__.window.getCurrentWindow) {
+      await window.__TAURI__.window.getCurrentWindow().close();
+    } else {
+      await invoke('close_window');
+    }
+  } catch (err) {
+    console.error('Close error:', err);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initChart();
+  setupAutostart();
   
+  // Window controls event binding
+  const minBtn = document.getElementById('btn-minimize');
+  if (minBtn) minBtn.addEventListener('click', minimizeWindow);
+
+  const closeBtn = document.getElementById('btn-close');
+  if (closeBtn) closeBtn.addEventListener('click', closeWindow);
+
+  // Pause / Resume toggle
+  const pauseBtn = document.getElementById('btn-pause-refresh');
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseBtn.classList.toggle('active', isPaused);
+      pauseBtn.title = isPaused ? 'Lanjutkan Pemantauan' : 'Jeda Pemantauan';
+    });
+  }
+
+  // Process search binding
+  const searchInput = document.getElementById('process-search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      processFilterQuery = e.target.value;
+      updateProcesses();
+    });
+  }
+
   // Perbarui grafik & proses setiap 1 detik
   setInterval(updateMetrics, 1000);
+  updateMetrics();
 
   // Tab interaction (CPU/RAM Global)
   document.getElementById('stat-cpu').addEventListener('click', () => {
@@ -242,3 +328,4 @@ document.addEventListener('DOMContentLoaded', () => {
     updateProcesses();
   });
 });
+
