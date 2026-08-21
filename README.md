@@ -1,65 +1,67 @@
 # System Monitor Widget
 
-System Monitor Widget is a high-performance, minimalist desktop widget designed for real-time monitoring of system resource usage. Built with **Tauri v2** and **Rust** for the core engine, coupled with modern web standards (Vanilla HTML5, CSS3 Glassmorphism, and Chart.js), it offers low memory footprint and high responsiveness.
+**[English](#english) | [Bahasa Indonesia](#bahasa-indonesia)**
 
-## Key Features
+<a name="english"></a>
+## 🇬🇧 English
 
-- **Real-Time Resource Tracking**: Monitors CPU and RAM usage with instant visual indicators and doughnut telemetry charts.
-- **Window Management Controls**: Dedicated close and minimize controls integrated seamlessly into a frameless glassmorphism title bar.
-- **Process Management & Termination**: Displays top resource-consuming processes sorted by CPU or RAM, with instant process termination capabilities.
-- **Process Filtering**: Search bar to quickly locate and inspect specific running processes by name or PID.
-- **Monitoring Control**: Ability to pause and resume real-time metrics updates to optimize system resources when needed.
-- **Autostart Integration**: Option to launch automatically upon system boot.
-- **Frameless Glassmorphism UI**: Floating overlay with transparent background, drag-region support, and always-on-top window placement.
+A high-performance, minimalist desktop widget for real-time monitoring of system resource usage. 
 
-## Technology Stack
+### Key Features
+- **Real-Time Metrics**: Monitors CPU and RAM usage with instant visual indicators (Doughnut charts via Chart.js).
+- **Process Management**: View top resource-consuming processes and terminate them directly.
+- **Process Filter**: Search bar to quickly locate processes.
+- **Monitoring Control**: Pause/resume real-time metrics.
+- **Frameless Glassmorphism UI**: Floating overlay, always-on-top, and transparent background.
 
-- **Framework**: Tauri v2
-- **Backend Core**: Rust (sysinfo library)
-- **Frontend Engine**: HTML5, Vanilla JavaScript (ES6+), CSS3
-- **Visualization**: Chart.js
-- **Fonts**: Google Fonts (Inter)
+### Tech Stack
+- **Framework**: Electron
+- **Backend Core**: Node.js (`systeminformation` library)
+- **Frontend**: HTML5, Vanilla JS, CSS3, Chart.js
 
-## Architecture
+### Getting Started
 
-The system operates via a decoupled architecture:
-1. **Rust Core**: Interfaces with the operating system kernel using `sysinfo` to aggregate telemetry and execute process termination calls.
-2. **IPC Protocol**: Commands (`get_system_metrics`, `get_processes`, `kill_process`, `minimize_window`, `close_window`) handle asynchronous data exchange between Rust and the JavaScript frontend.
-3. **Frontend Presentation**: Renders responsive UI components, live updates, and user interaction modals.
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js**: v18.0.0 or higher
-- **Rust Toolchain**: Cargo v1.75.0 or higher
-- **C++ Build Tools**: Visual Studio C++ Build Tools (Windows)
-
-### Installation
-
-1. Clone the repository:
+1. Clone the repository and install dependencies:
    ```bash
    git clone https://github.com/christnayosua/System-Monitor.git
    cd System-Monitor
-   ```
-
-2. Install dependencies:
-   ```bash
    npm install
    ```
 
-3. Run in development mode:
+2. Run the application:
    ```bash
-   npm run tauri dev
+   npm start
    ```
 
-4. Build production binary:
+---
+
+<a name="bahasa-indonesia"></a>
+## 🇮🇩 Bahasa Indonesia
+
+Widget desktop minimalis dan ringan untuk memantau penggunaan sumber daya sistem secara *real-time*.
+
+### Fitur Utama
+- **Metrik Real-Time**: Memantau penggunaan CPU dan RAM dengan indikator visual (grafik Doughnut menggunakan Chart.js).
+- **Manajemen Proses**: Menampilkan proses yang paling banyak menggunakan sistem dan fitur untuk mematikannya secara langsung (Kill Process).
+- **Filter Proses**: Kolom pencarian untuk menemukan proses tertentu dengan cepat.
+- **Kontrol Pemantauan**: Jeda (pause) atau lanjutkan (resume) pemantauan metrik.
+- **UI Frameless Glassmorphism**: Tampilan *floating* (melayang), *always-on-top* (selalu di depan), dan latar belakang transparan.
+
+### Teknologi yang Digunakan
+- **Framework**: Electron
+- **Backend Core**: Node.js (library `systeminformation`)
+- **Frontend**: HTML5, Vanilla JS, CSS3, Chart.js
+
+### Cara Menjalankan
+
+1. Clone repositori ini dan instal dependensi:
    ```bash
-   npm run tauri build
+   git clone https://github.com/christnayosua/System-Monitor.git
+   cd System-Monitor
+   npm install
    ```
 
-The compiled application binary will be located in `src-tauri/target/release/`.
-
-## License
-
-This project is licensed under the MIT License.
+2. Jalankan aplikasi:
+   ```bash
+   npm start
+   ```

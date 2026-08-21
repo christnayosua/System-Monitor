@@ -1,4 +1,9 @@
-const { invoke } = window.__TAURI__.core;
+const invoke = (...args) => {
+  if (window.electronAPI && window.electronAPI.invoke) {
+    return window.electronAPI.invoke(...args);
+  }
+  return Promise.reject(new Error('Electron invoke not found'));
+};
 
 let chart;
 let currentFocus = 'CPU';
@@ -232,11 +237,7 @@ async function setupAutostart() {
 // Window control handlers
 async function minimizeWindow() {
   try {
-    if (window.__TAURI__ && window.__TAURI__.window && window.__TAURI__.window.getCurrentWindow) {
-      await window.__TAURI__.window.getCurrentWindow().minimize();
-    } else {
-      await invoke('minimize_window');
-    }
+    await invoke('minimize_window');
   } catch (err) {
     console.error('Minimize error:', err);
   }
@@ -244,17 +245,13 @@ async function minimizeWindow() {
 
 async function closeWindow() {
   try {
-    if (window.__TAURI__ && window.__TAURI__.window && window.__TAURI__.window.getCurrentWindow) {
-      await window.__TAURI__.window.getCurrentWindow().close();
-    } else {
-      await invoke('close_window');
-    }
+    await invoke('close_window');
   } catch (err) {
     console.error('Close error:', err);
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function startApp() {
   initChart();
   setupAutostart();
   
@@ -284,41 +281,59 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Perbarui grafik & proses setiap 1 detik
-  setInterval(updateMetrics, 1000);
-  updateMetrics();
-
   // Tab interaction (CPU/RAM Global)
-  document.getElementById('stat-cpu').addEventListener('click', () => {
-    currentFocus = 'CPU';
-    document.getElementById('stat-cpu').classList.add('active');
-    document.getElementById('stat-ram').classList.remove('active');
-    document.querySelector('.center-text .label').innerText = 'CPU';
-  });
+  const statCpu = document.getElementById('stat-cpu');
+  if (statCpu) {
+    statCpu.addEventListener('click', () => {
+      currentFocus = 'CPU';
+      statCpu.classList.add('active');
+      document.getElementById('stat-ram')?.classList.remove('active');
+      const label = document.querySelector('.center-text .label');
+      if (label) label.innerText = 'CPU';
+    });
+  }
 
-  document.getElementById('stat-ram').addEventListener('click', () => {
-    currentFocus = 'RAM';
-    document.getElementById('stat-ram').classList.add('active');
-    document.getElementById('stat-cpu').classList.remove('active');
-    document.querySelector('.center-text .label').innerText = 'RAM';
-  });
+  const statRam = document.getElementById('stat-ram');
+  if (statRam) {
+    statRam.addEventListener('click', () => {
+      currentFocus = 'RAM';
+      statRam.classList.add('active');
+      document.getElementById('stat-cpu')?.classList.remove('active');
+      const label = document.querySelector('.center-text .label');
+      if (label) label.innerText = 'RAM';
+    });
+  }
 
   // Toggle filter proses teratas (CPU/RAM Toggle)
   const toggleCpuBtn = document.getElementById('toggle-cpu');
   const toggleRamBtn = document.getElementById('toggle-ram');
 
-  toggleCpuBtn.addEventListener('click', () => {
-    processSortBy = 'cpu';
-    toggleCpuBtn.classList.add('active');
-    toggleRamBtn.classList.remove('active');
-    updateProcesses();
-  });
+  if (toggleCpuBtn) {
+    toggleCpuBtn.addEventListener('click', () => {
+      processSortBy = 'cpu';
+      toggleCpuBtn.classList.add('active');
+      toggleRamBtn?.classList.remove('active');
+      updateProcesses();
+    });
+  }
 
-  toggleRamBtn.addEventListener('click', () => {
-    processSortBy = 'ram';
-    toggleRamBtn.classList.add('active');
-    toggleCpuBtn.classList.remove('active');
-    updateProcesses();
-  });
-});
+  if (toggleRamBtn) {
+    toggleRamBtn.addEventListener('click', () => {
+      processSortBy = 'ram';
+      toggleRamBtn.classList.add('active');
+      toggleCpuBtn?.classList.remove('active');
+      updateProcesses();
+    });
+  }
+
+  // Perbarui grafik & proses setiap 1 detik
+  setInterval(updateMetrics, 1000);
+  updateMetrics();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startApp);
+} else {
+  startApp();
+}
 

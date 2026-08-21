@@ -1,16 +1,17 @@
 {
-  "name": "tauri-app",
+  "name": "system-monitor",
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "main": "main.js",
   "scripts": {
-    "tauri": "tauri"
+    "start": "electron ."
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2"
+    "electron": "^43.4.1"
   },
   "dependencies": {
-    "@tauri-apps/plugin-autostart": "^2.5.1",
-    "chart.js": "^4.5.1"
+    "chart.js": "^4.5.1",
+    "systeminformation": "^5.33.1"
   }
 }
